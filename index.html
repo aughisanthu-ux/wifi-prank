@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Access</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #020805;
+  color: #00ff66;
+  font-family: monospace;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  opacity: .3;
+}
+.panel {
+  position: relative;
+  z-index: 2;
+  width: 90%;
+  max-width: 440px;
+  padding: 28px 18px;
+  background: #03120bdf;
+  border: 1px solid #00ff66;
+  box-shadow: 0 0 25px #00ff6655;
+  border-radius: 14px;
+}
+h1 {
+  text-shadow: 0 0 12px #00ff66;
+}
+#status {
+  min-height: 65px;
+  line-height: 1.8;
+}
+.bar {
+  height: 9px;
+  border: 1px solid #00ff66;
+  margin: 20px 0;
+}
+#progress {
+  height: 100%;
+  width: 0%;
+  background: #00ff66;
+  box-shadow: 0 0 12px #00ff66;
+}
+#reveal {
+  display: none;
+  font-size: 25px;
+  animation: blink 1s infinite alternate;
+}
+button {
+  background: #00ff66;
+  border: 0;
+  padding: 13px 22px;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+}
+@keyframes blink {
+  from { opacity: .4; }
+  to { opacity: 1; }
+}
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+
+<div class="panel">
+  <h1>⚡ SYSTEM TERMINAL</h1>
+  <p>SIMULATED NETWORK PRANK</p>
+  <div id="status">Initializing animation...</div>
+  <div class="bar"><div id="progress"></div></div>
+  <div id="reveal">
+    😂 GOTCHA!<br><br>
+    YOU HAVE BEEN PRANKED!<br>
+    WELCOME TO AUGUSTINE'S NETWORK
+  </div>
+  <button id="start">START SCAN</button>
+</div>
+
+<script>
+const messages = [
+  "Initializing simulated scan...",
+  "Analyzing fictional network...",
+  "Checking imaginary system...",
+  "Loading hacker effects...",
+  "ACCESS GRANTED!"
+];
+
+const status = document.getElementById("status");
+const progress = document.getElementById("progress");
+const reveal = document.getElementById("reveal");
+const button = document.getElementById("start");
+
+button.onclick = () => {
+  button.disabled = true;
+  button.style.display = "none";
+  let i = 0;
+
+  const timer = setInterval(() => {
+    status.textContent = messages[i];
+    progress.style.width = ((i + 1) * 20) + "%";
+    i++;
+
+    if (i === messages.length) {
+      clearInterval(timer);
+      status.textContent = "Simulation complete!";
+      reveal.style.display = "block";
+    }
+  }, 1300);
+};
+
+// Decorative Matrix-style background
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+let drops = [];
+
+function resize() {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  drops = Array(Math.floor(canvas.width / 16)).fill(1);
+}
+resize();
+window.addEventListener("resize", resize);
+
+setInterval(() => {
+  ctx.fillStyle = "rgba(0,0,0,0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#00ff66";
+  ctx.font = "14px monospace";
+
+  drops.forEach((y, i) => {
+    ctx.fillText(
+      Math.floor(Math.random() * 10),
+      i * 16, y * 16
+    );
+    if (y * 16 > canvas.height && Math.random() > .97)
+      drops[i] = 0;
+    drops[i]++;
+  });
+}, 65);
+</script>
+</body>
+</html>
