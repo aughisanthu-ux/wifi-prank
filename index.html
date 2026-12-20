@@ -1,153 +1,221 @@
 
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>System Access</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Terminal</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
-  background: #020805;
-  color: #00ff66;
+  background: #020303;
+  color: #00ff75;
   font-family: monospace;
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
-  text-align: center;
 }
+
 canvas {
   position: fixed;
   inset: 0;
-  opacity: .3;
+  opacity: .25;
 }
-.panel {
+
+.container {
   position: relative;
   z-index: 2;
-  width: 90%;
-  max-width: 440px;
-  padding: 28px 18px;
-  background: #03120bdf;
-  border: 1px solid #00ff66;
-  box-shadow: 0 0 25px #00ff6655;
-  border-radius: 14px;
+  padding: 22px;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
-h1 {
-  text-shadow: 0 0 12px #00ff66;
+
+.terminal {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(0,12,7,.96);
+  border: 1px solid #00ff75;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 0 30px #00ff7533;
 }
-#status {
-  min-height: 65px;
-  line-height: 1.8;
+
+.header {
+  border-bottom: 1px solid #176c3e;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
 }
-.bar {
-  height: 9px;
-  border: 1px solid #00ff66;
-  margin: 20px 0;
+
+h2 {
+  font-size: 20px;
+  text-shadow: 0 0 12px #00ff75;
 }
-#progress {
+
+.small {
+  color: #65a985;
+  font-size: 11px;
+}
+
+#logs {
+  min-height: 260px;
+  font-size: 13px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  animation: appear .3s ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.progress {
+  height: 7px;
+  border: 1px solid #00ff75;
+  margin-top: 15px;
+}
+
+#bar {
   height: 100%;
   width: 0%;
-  background: #00ff66;
-  box-shadow: 0 0 12px #00ff66;
+  background: #00ff75;
+  box-shadow: 0 0 12px #00ff75;
+  transition: width .5s;
 }
-#reveal {
+
+#result {
   display: none;
-  font-size: 25px;
-  animation: blink 1s infinite alternate;
+  text-align: center;
+  padding: 20px 0;
 }
-button {
-  background: #00ff66;
-  border: 0;
-  padding: 13px 22px;
-  font-weight: bold;
-  border-radius: 6px;
-  cursor: pointer;
+
+#result h1 {
+  font-size: 34px;
+  text-shadow: 0 0 15px #00ff75;
 }
-@keyframes blink {
-  from { opacity: .4; }
-  to { opacity: 1; }
+
+.disclaimer {
+  color: #75a88a;
+  font-size: 10px;
+  text-align: center;
+  margin-top: 20px;
 }
 </style>
 </head>
+
 <body>
+
 <canvas id="matrix"></canvas>
 
-<div class="panel">
-  <h1>⚡ SYSTEM TERMINAL</h1>
-  <p>SIMULATED NETWORK PRANK</p>
-  <div id="status">Initializing animation...</div>
-  <div class="bar"><div id="progress"></div></div>
-  <div id="reveal">
-    😂 GOTCHA!<br><br>
-    YOU HAVE BEEN PRANKED!<br>
-    WELCOME TO AUGUSTINE'S NETWORK
+<div class="container">
+  <div class="terminal">
+
+    <div class="header">
+      <h2>◈ SYSTEM TERMINAL</h2>
+      <div class="small">REMOTE ACCESS INTERFACE // SIMULATION</div>
+    </div>
+
+    <div id="logs"></div>
+
+    <div class="progress">
+      <div id="bar"></div>
+    </div>
+
+    <div id="result">
+      <h1>😂 GOTCHA!</h1>
+      <h3>YOU HAVE BEEN PRANKED</h3>
+      <p>WELCOME TO THE UNKNOWN NETWORK.</p>
+      <p class="small">No device was accessed. This was only a prank.</p>
+    </div>
+
+    <div class="disclaimer">
+      FICTIONAL TERMINAL EXPERIENCE
+    </div>
+
   </div>
-  <button id="start">START SCAN</button>
 </div>
 
 <script>
 const messages = [
-  "Initializing simulated scan...",
-  "Analyzing fictional network...",
-  "Checking imaginary system...",
-  "Loading hacker effects...",
-  "ACCESS GRANTED!"
+  "[SYSTEM] Initializing interface...",
+  "[NETWORK] Simulating connection...",
+  "[SCAN] Analyzing fictional network...",
+  "[SYSTEM] Loading visual effects...",
+  "[SECURITY] Running simulated checks...",
+  "[ACCESS] SIMULATION COMPLETE"
 ];
 
-const status = document.getElementById("status");
-const progress = document.getElementById("progress");
-const reveal = document.getElementById("reveal");
-const button = document.getElementById("start");
+const logs = document.getElementById("logs");
+const bar = document.getElementById("bar");
+const result = document.getElementById("result");
 
-button.onclick = () => {
-  button.disabled = true;
-  button.style.display = "none";
-  let i = 0;
+let i = 0;
 
-  const timer = setInterval(() => {
-    status.textContent = messages[i];
-    progress.style.width = ((i + 1) * 20) + "%";
+function runAnimation() {
+  if (i < messages.length) {
+    const line = document.createElement("div");
+    line.className = "line";
+    line.textContent = messages[i];
+    logs.appendChild(line);
+
     i++;
+    bar.style.width = (i / messages.length * 100) + "%";
 
-    if (i === messages.length) {
-      clearInterval(timer);
-      status.textContent = "Simulation complete!";
-      reveal.style.display = "block";
-    }
-  }, 1300);
-};
+    setTimeout(runAnimation, 1400);
+  } else {
+    setTimeout(() => {
+      logs.style.display = "none";
+      result.style.display = "block";
+    }, 1000);
+  }
+}
 
-// Decorative Matrix-style background
+// Automatically starts when the webpage loads
+window.addEventListener("load", () => {
+  setTimeout(runAnimation, 700);
+});
+
+// Matrix background
 const canvas = document.getElementById("matrix");
 const ctx = canvas.getContext("2d");
 let drops = [];
 
 function resize() {
-  canvas.width = innerWidth;
-  canvas.height = innerHeight;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
   drops = Array(Math.floor(canvas.width / 16)).fill(1);
 }
+
 resize();
 window.addEventListener("resize", resize);
 
 setInterval(() => {
   ctx.fillStyle = "rgba(0,0,0,0.08)";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#00ff66";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "#00ff75";
   ctx.font = "14px monospace";
 
-  drops.forEach((y, i) => {
+  drops.forEach((y,x) => {
     ctx.fillText(
-      Math.floor(Math.random() * 10),
-      i * 16, y * 16
+      Math.floor(Math.random()*10),
+      x*16,y*16
     );
-    if (y * 16 > canvas.height && Math.random() > .97)
-      drops[i] = 0;
-    drops[i]++;
+
+    if(y*16 > canvas.height && Math.random() > .97)
+      drops[x] = 0;
+
+    drops[x]++;
   });
-}, 65);
+},65);
 </script>
+
 </body>
 </html>
